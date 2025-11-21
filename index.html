@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ML Demo App</title>
+</head>
+<body style="font-family: Arial; padding: 20px">
+  <h2>ML Demo App</h2>
+  <button onclick="train()">Train Model</button>
+  <p id="trainResult"></p>
+
+  <h3>Predict</h3>
+  <input id="a" placeholder="sepal_length"><br><br>
+  <input id="b" placeholder="sepal_width"><br><br>
+  <input id="c" placeholder="petal_length"><br><br>
+  <input id="d" placeholder="petal_width"><br><br>
+  <button onclick="predict()">Predict</button>
+  <p id="predResult"></p>
+
+<script>
+function train() {
+    fetch("/train", {method: "POST"})
+    .then(r => r.json())
+    .then(d => document.getElementById("trainResult").innerText = d.message);
+}
+
+function predict() {
+    const body = {
+        sepal_length: parseFloat(a.value),
+        sepal_width: parseFloat(b.value),
+        petal_length: parseFloat(c.value),
+        petal_width: parseFloat(d.value)
+    };
+
+    fetch("/predict", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(body)
+    })
+    .then(r => r.json())
+    .then(d => document.getElementById("predResult").innerText = JSON.stringify(d));
+}
+</script>
+</body>
+</html>
