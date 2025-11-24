@@ -26,14 +26,16 @@ def train_model():
     clf = RandomForestClassifier()
     clf.fit(X, y)
 
-    pickle.dump(clf, open(MODEL_PATH, "wb"))
+    with open(MODEL_PATH, "wb") as fh:
+        pickle.dump(clf, fh)
     return {"message": "Model trained successfully"}
 
 @app.post("/predict")
 def predict(data: dict):
     try:
-        model = pickle.load(open(MODEL_PATH, "rb"))
-    except:
+        with open(MODEL_PATH, "rb") as fh:
+            model = pickle.load(fh)
+    except Exception:
         return {"error": "Model not trained yet"}
 
     arr = np.array([
@@ -41,7 +43,7 @@ def predict(data: dict):
         data["sepal_width"],
         data["petal_length"],
         data["petal_width"]
-    ]).reshape(1, -4)
+    ]).reshape(1, -1)
 
     pred = model.predict(arr)
     return {"prediction": int(pred[0])}
